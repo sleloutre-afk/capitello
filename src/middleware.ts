@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { BO_GATE_COOKIE, isValidBoGateCookie } from './lib/boGate'
-import { ERIC_MOLINIE_PATH } from './lib/ericMolinie'
+import { ERIC_MOLINIE_PATH, isEricMolinieOnline } from './lib/ericMolinie'
 import { DEFAULT_LOCALE, LOCALES } from './lib/locales'
 import { isTurnstileConfigured } from './lib/turnstile'
 import { passwordStrengthError } from './lib/validation'
@@ -118,6 +118,18 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(pathname + request.nextUrl.search, CANONICAL.origin), 301)
   }
 
+  // Page temporaire /ericmolinie (src/lib/ericMolinie.ts) : passé la date de
+  // fin, elle répond comme une adresse inconnue, de même que sa vidéo et son
+  // image — vérifié ici à chaque requête, quel que soit le cache de la page.
+  if (pathname.startsWith(`${ERIC_MOLINIE_PATH}/`)) {
+    return isEricMolinieOnline() ? NextResponse.next() : new NextResponse('Not found', { status: 404 })
+  }
+  if (pathname === ERIC_MOLINIE_PATH && !isEricMolinieOnline()) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${DEFAULT_LOCALE}/page-introuvable`
+    return NextResponse.rewrite(url)
+  }
+
   if (pathname.startsWith('/api/')) {
     if (setsPassword(request)) return (await checkPasswordStrength(request)) ?? NextResponse.next()
     return NextResponse.next()
@@ -156,5 +168,7 @@ export const config = {
     '/((?!api|_next|wp-content|fonts|flags|media|.*\\.[a-zA-Z0-9]+$).*)',
     // Exception : les requêtes de comptes, pour la règle de mot de passe.
     '/api/users/:path*',
+    // Exception : vidéo et image de /ericmolinie, pour leur date de fin.
+    '/ericmolinie/:path*',
   ],
 }

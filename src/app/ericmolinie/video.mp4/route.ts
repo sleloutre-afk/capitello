@@ -1,6 +1,6 @@
 import { GetObjectCommand, HeadObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3'
 import type { NextRequest } from 'next/server'
-import { ERIC_MOLINIE_VIDEO_KEY } from '@/lib/ericMolinie'
+import { ERIC_MOLINIE_VIDEO_KEY, isEricMolinieOnline } from '@/lib/ericMolinie'
 
 /**
  * Vidéo de la page /ericmolinie, relayée depuis le bucket S3 (objet privé)
@@ -55,7 +55,7 @@ async function errorResponse(error: unknown): Promise<Response> {
 }
 
 export async function GET(request: NextRequest): Promise<Response> {
-  if (!process.env.S3_BUCKET) return new Response('Not found', { status: 404 })
+  if (!process.env.S3_BUCKET || !isEricMolinieOnline()) return new Response('Not found', { status: 404 })
   const range = request.headers.get('range') || undefined
   try {
     const object = await s3().send(
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 }
 
 export async function HEAD(): Promise<Response> {
-  if (!process.env.S3_BUCKET) return new Response(null, { status: 404 })
+  if (!process.env.S3_BUCKET || !isEricMolinieOnline()) return new Response(null, { status: 404 })
   try {
     const object = await s3().send(new HeadObjectCommand({ Bucket: process.env.S3_BUCKET, Key: ERIC_MOLINIE_VIDEO_KEY }))
     return new Response(null, { status: 200, headers: headersFor(object) })

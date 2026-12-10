@@ -1,6 +1,6 @@
 /**
  * Page temporaire capitello.fr/ericmolinie, en ligne du 10 décembre 2026 au
- * 31 mars 2027 : le film « Éric Molinié – Un homme pour les autres » (KTO /
+ * 31 mars 2027 inclus (coupure automatique : ERIC_MOLINIE_UNTIL) : le film « Éric Molinié – Un homme pour les autres » (KTO /
  * Bo Travail ! ; 2017). Sa lecture est mesurée dans GA4
  * (src/components/TrackedVideo.tsx).
  *
@@ -20,3 +20,15 @@
  */
 export const ERIC_MOLINIE_PATH = '/ericmolinie'
 export const ERIC_MOLINIE_VIDEO_KEY = 'ericmolinie/eric-molinie.mp4'
+
+/**
+ * Fin de diffusion : le 31 mars 2027 à minuit, heure de Paris (heure d'été
+ * depuis le 28 mars). Dès cet instant, la page, la vidéo et son image
+ * répondent 404 comme une adresse inconnue (src/middleware.ts, la route de
+ * la vidéo et la page elle-même), même si les fichiers sont encore là.
+ */
+export const ERIC_MOLINIE_UNTIL = new Date('2027-04-01T00:00:00+02:00')
+
+export function isEricMolinieOnline(now: Date = new Date()): boolean {
+  return now < ERIC_MOLINIE_UNTIL
+}

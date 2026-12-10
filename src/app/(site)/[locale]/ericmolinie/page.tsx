@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { requireLocale } from '@/lib/locales'
-import { ERIC_MOLINIE_PATH } from '@/lib/ericMolinie'
+import { ERIC_MOLINIE_PATH, isEricMolinieOnline } from '@/lib/ericMolinie'
 import { PageShell } from '@/components/PageShell'
 import { TrackedVideo } from '@/components/TrackedVideo'
 
@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 }
 
 export default async function Page({ params }: Props) {
-  // En français seulement : pas de /en/ericmolinie…
-  if (requireLocale((await params).locale) !== 'fr') notFound()
+  // En français seulement (pas de /en/ericmolinie…), et jusqu'à la date de fin.
+  if (requireLocale((await params).locale) !== 'fr' || !isEricMolinieOnline()) notFound()
 
   return (
     <PageShell locale="fr" path={ERIC_MOLINIE_PATH} header="inner" languageSwitcher={false}>
