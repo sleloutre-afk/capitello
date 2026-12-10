@@ -307,3 +307,27 @@
     margin-top: 30px;
   }
 }
+
+/*
+ * Page temporaire /ericmolinie (src/lib/ericMolinie.ts) : même titre que les
+ * pages légales, puis le lecteur vidéo sur toute la largeur.
+ */
+.video-page {
+  padding: 166px 20px 100px;
+  background: #fff;
+}
+
+.video-page__inner {
+  /* Lecteur en entier sous le titre sur un écran de portable (900 px de haut). */
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.video-page__player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-top: 50px;
+  background: #000;
+}

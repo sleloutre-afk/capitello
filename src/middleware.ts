@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { BO_GATE_COOKIE, isValidBoGateCookie } from './lib/boGate'
+import { ERIC_MOLINIE_PATH } from './lib/ericMolinie'
 import { DEFAULT_LOCALE, LOCALES } from './lib/locales'
 import { isTurnstileConfigured } from './lib/turnstile'
 import { passwordStrengthError } from './lib/validation'
@@ -41,10 +42,14 @@ function isAliasHost(host: string | null): boolean {
 /**
  * Toute autre adresse servant le site (l'adresse technique *.cleverapps.io
  * de Clever Cloud, par exemple) ne doit pas être indexée : elle ferait
- * doublon avec le site officiel dans les moteurs de recherche.
+ * doublon avec le site officiel dans les moteurs de recherche. Les pages
+ * confidentielles (NOINDEX_PATHS) ne le sont sous aucune adresse.
  */
+const NOINDEX_PATHS = [ERIC_MOLINIE_PATH]
+
 function withHostPolicy(request: NextRequest, response: NextResponse): NextResponse {
-  if (request.headers.get('host') !== CANONICAL.host) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  const privatePage = NOINDEX_PATHS.includes(request.nextUrl.pathname.replace(/\/$/, ''))
+  if (privatePage || request.headers.get('host') !== CANONICAL.host) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }
 

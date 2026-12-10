@@ -14,12 +14,15 @@ export async function PageShell({
   path,
   header,
   children,
+  languageSwitcher = true,
 }: {
   locale: Locale
   /** Chemin de la page sans préfixe de langue (ex. « /qui-sommes-nous »). */
   path: string
   header: 'home' | 'inner'
   children: ReactNode
+  /** Faux pour une page qui n'existe qu'en français (ex. /ericmolinie). */
+  languageSwitcher?: boolean
 }) {
   const dict = getDictionary(locale)
   const l = (target: string) => localizePath(locale, target)
@@ -30,7 +33,7 @@ export async function PageShell({
       {header === 'home' ? <HeaderHome t={dict.headerHome} l={l} /> : <HeaderInner t={dict.headerInner} l={l} />}
       {children}
       <Footer t={dict.footer} l={l} latest={latest} />
-      <LanguageSwitcher locale={locale} path={path} />
+      {languageSwitcher && <LanguageSwitcher locale={locale} path={path} />}
       <SiteBehaviors header={header} />
     </>
   )
