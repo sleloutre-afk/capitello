@@ -27,24 +27,24 @@ export default async function Page({ params }: Props) {
       <main className="video-page">
         <div className="video-page__inner">
           <h1 className="page-custom-title">
-            <img decoding="async" src="/wp-content/uploads/2025/02/border.svg" alt="" /> {TITLE}
+            <img decoding="async" src="/wp-content/uploads/2025/02/border.svg" alt="" />
+            {/* Un seul élément à côté de l'équerre : le titre est une ligne flex. */}
+            <span>
+              <em>{TITLE}</em>{' '}
+              <span className="video-page__credits">(KTO / Bo Travail&nbsp;!&nbsp;; 2017)</span>
+            </span>
           </h1>
-          <figure className="video-page__figure">
-            <TrackedVideo
-              className="video-page__player"
-              title={TITLE}
-              src={`${ERIC_MOLINIE_PATH}/video.mp4`}
-              controls
-              playsInline
-              preload="metadata"
-              poster={`${ERIC_MOLINIE_PATH}/poster.jpg`}
-              width={1280}
-              height={720}
-            />
-            <figcaption className="video-page__caption">
-              <em>{TITLE}</em> (KTO / Bo Travail&nbsp;!&nbsp;; 2017)
-            </figcaption>
-          </figure>
+          <TrackedVideo
+            className="video-page__player"
+            title={TITLE}
+            src={`${ERIC_MOLINIE_PATH}/video.mp4`}
+            controls
+            playsInline
+            preload="metadata"
+            poster={`${ERIC_MOLINIE_PATH}/poster.jpg`}
+            width={1280}
+            height={720}
+          />
         </div>
       </main>
     </PageShell>
