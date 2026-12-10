@@ -3,13 +3,14 @@ import { notFound } from 'next/navigation'
 import { requireLocale } from '@/lib/locales'
 import { ERIC_MOLINIE_PATH } from '@/lib/ericMolinie'
 import { PageShell } from '@/components/PageShell'
+import { TrackedVideo } from '@/components/TrackedVideo'
 
 // Régénérée au plus toutes les 60 s (le pied de page affiche les dernières publications du BO).
 export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }
 
-const TITLE = 'Eric Molinié, un homme pour les autres'
+const TITLE = 'Éric Molinié – Un homme pour les autres'
 
 // Page confidentielle : voir src/lib/ericMolinie.ts.
 export const metadata: Metadata = {
@@ -28,17 +29,22 @@ export default async function Page({ params }: Props) {
           <h1 className="page-custom-title">
             <img decoding="async" src="/wp-content/uploads/2025/02/border.svg" alt="" /> {TITLE}
           </h1>
-          <video
-            className="video-page__player"
-            controls
-            playsInline
-            preload="metadata"
-            poster={`${ERIC_MOLINIE_PATH}/poster.jpg`}
-            width={1280}
-            height={720}
-          >
-            <source src={`${ERIC_MOLINIE_PATH}/video.mp4`} type="video/mp4" />
-          </video>
+          <figure className="video-page__figure">
+            <TrackedVideo
+              className="video-page__player"
+              title={TITLE}
+              src={`${ERIC_MOLINIE_PATH}/video.mp4`}
+              controls
+              playsInline
+              preload="metadata"
+              poster={`${ERIC_MOLINIE_PATH}/poster.jpg`}
+              width={1280}
+              height={720}
+            />
+            <figcaption className="video-page__caption">
+              <em>{TITLE}</em> (KTO / Bo Travail&nbsp;!&nbsp;; 2017)
+            </figcaption>
+          </figure>
         </div>
       </main>
     </PageShell>
