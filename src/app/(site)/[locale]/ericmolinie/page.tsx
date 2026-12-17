@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { requireLocale } from '@/lib/locales'
-import { ERIC_MOLINIE_PATH, isEricMolinieOnline } from '@/lib/ericMolinie'
+import { ERIC_MOLINIE_PATH, ERIC_MOLINIE_TITLE, isEricMolinieOnline } from '@/lib/ericMolinie'
 import { PageShell } from '@/components/PageShell'
+import { EricMolinieTitle } from '@/components/EricMolinieTitle'
 import { TrackedVideo } from '@/components/TrackedVideo'
 
 // Régénérée au plus toutes les 60 s (le pied de page affiche les dernières publications du BO).
@@ -10,11 +11,9 @@ export const revalidate = 60
 
 type Props = { params: Promise<{ locale: string }> }
 
-const TITLE = 'Éric Molinié – Un homme pour les autres'
-
-// Page confidentielle : voir src/lib/ericMolinie.ts.
+// Exclue des moteurs de recherche : voir src/lib/ericMolinie.ts.
 export const metadata: Metadata = {
-  title: `${TITLE} – Capitello`,
+  title: `${ERIC_MOLINIE_TITLE} – Capitello`,
   robots: { index: false, follow: false },
 }
 
@@ -26,17 +25,11 @@ export default async function Page({ params }: Props) {
     <PageShell locale="fr" path={ERIC_MOLINIE_PATH} header="inner" languageSwitcher={false}>
       <main className="video-page">
         <div className="video-page__inner">
-          <h1 className="page-custom-title">
-            <img decoding="async" src="/wp-content/uploads/2025/02/border.svg" alt="" />
-            {/* Un seul élément à côté de l'équerre : le titre est une ligne flex. */}
-            <span>
-              <em>{TITLE}</em>{' '}
-              <span className="video-page__credits">(KTO / Bo Travail&nbsp;!&nbsp;; 2017)</span>
-            </span>
-          </h1>
+          <EricMolinieTitle />
           <TrackedVideo
-            className="video-page__player"
-            title={TITLE}
+            className="film-player"
+            title={ERIC_MOLINIE_TITLE}
+            placement="page"
             src={`${ERIC_MOLINIE_PATH}/video.mp4`}
             controls
             playsInline

@@ -7,6 +7,8 @@ import { HeaderInner } from './sections/HeaderInner'
 import { Footer } from './sections/Footer'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { SiteBehaviors } from './SiteBehaviors'
+import { EricMolinieHighlight } from './EricMolinieHighlight'
+import { ERIC_MOLINIE_PATH } from '@/lib/ericMolinie'
 
 /** Habillage commun : en-tête (variante accueil ou pages intérieures), pied de page, sélecteur de langue. */
 export async function PageShell({
@@ -35,6 +37,8 @@ export async function PageShell({
       <Footer t={dict.footer} l={l} latest={latest} />
       {languageSwitcher && <LanguageSwitcher locale={locale} path={path} />}
       <SiteBehaviors header={header} />
+      {/* Mise en avant temporaire du film (src/lib/ericMolinie.ts), sur le site en français. */}
+      {locale === 'fr' && <EricMolinieHighlight home={path === '/'} filmPage={path === ERIC_MOLINIE_PATH} />}
     </>
   )
 }

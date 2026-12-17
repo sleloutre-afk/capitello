@@ -309,8 +309,9 @@
 }
 
 /*
- * Page temporaire /ericmolinie (src/lib/ericMolinie.ts) : même titre que les
- * pages légales, puis le lecteur vidéo sur toute la largeur.
+ * Film « Éric Molinié – Un homme pour les autres » (src/lib/ericMolinie.ts) :
+ * page /ericmolinie, pop-up de l'accueil et bouton flottant
+ * (src/components/EricMolinieHighlight.tsx).
  */
 .video-page {
   padding: 166px 20px 100px;
@@ -323,7 +324,22 @@
   margin: 0 auto;
 }
 
-.video-page__player {
+/* Titre sur deux lignes : l'équerre reste en haut, comme sur les autres pages. */
+.film-title img {
+  align-self: flex-start;
+  /* annule le décalage d'origine (-50 px, -80 px sur mobile), prévu pour une équerre étirée */
+  margin-top: 0;
+}
+
+/* Deuxième ligne du titre : la source du film, plus discrète. */
+.film-title__credits {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.film-player {
   display: block;
   width: 100%;
   height: auto;
@@ -332,23 +348,167 @@
   background: #000;
 }
 
-/* Titre sur deux lignes : l'équerre reste en haut, comme sur les autres pages. */
-.video-page .page-custom-title img {
-  align-self: flex-start;
-  /* annule le décalage d'origine (-50 px, -80 px sur mobile), prévu pour une équerre étirée */
-  margin-top: 0;
+@media only screen and (max-width: 768px) {
+  .film-title__credits {
+    font-size: 18px;
+  }
 }
 
-/* Deuxième ligne du titre : la source du film, plus discrète. */
-.video-page__credits {
-  display: block;
-  margin-top: 6px;
-  font-size: 24px;
-  font-weight: 400;
+/* Pop-up : au-dessus de tout, bandeau cookies compris (z-index 10000). */
+.film-popup {
+  position: fixed;
+  z-index: 10001;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  animation: film-fade 0.25s ease-out;
+}
+
+.film-popup__panel {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 56px 56px 48px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+
+/* Titre un peu plus petit que sur la page, pour que tout tienne à l'écran. */
+.film-popup .page-custom-title {
+  padding-right: 32px;
+  font-size: 36px;
+}
+
+.film-popup .film-title__credits {
+  font-size: 20px;
+}
+
+.film-popup .film-player {
+  margin-top: 36px;
+}
+
+.film-popup__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #000;
+  cursor: pointer;
+}
+
+.film-popup__close:hover,
+.film-popup__close:focus-visible {
+  background: #e0cead;
+}
+
+.film-popup__close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 @media only screen and (max-width: 768px) {
-  .video-page__credits {
-    font-size: 18px;
+  .film-popup {
+    padding: 12px;
+  }
+
+  .film-popup__panel {
+    max-height: calc(100vh - 24px);
+    padding: 52px 20px 24px;
+  }
+
+  .film-popup .page-custom-title {
+    padding-right: 0;
+    font-size: 24px;
+  }
+
+  .film-popup .film-title__credits {
+    font-size: 16px;
+  }
+
+  .film-popup .film-player {
+    margin-top: 24px;
+  }
+}
+
+/*
+ * Bouton flottant vers la page du film, en bas à droite, juste au-dessus du
+ * sélecteur de langue (37 px, en bas à 40 px du bord) ; sous le bandeau
+ * cookies tant qu'aucun choix n'est fait. Couleurs des boutons du bandeau.
+ */
+.film-cta {
+  position: fixed;
+  z-index: 9998;
+  right: 40px;
+  bottom: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 80px);
+  padding: 12px 20px 12px 14px;
+  border: 1px solid #e0cead;
+  border-radius: 10px;
+  background: #e0cead;
+  color: #000;
+  font-family: 'Funnel Display', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.35);
+  animation: film-fade 0.4s ease-out;
+}
+
+.film-cta:hover,
+.film-cta:focus-visible {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.film-cta__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+@media only screen and (max-width: 768px) {
+  .film-cta {
+    right: 16px;
+    left: 16px;
+    max-width: none;
+    font-size: 14px;
+  }
+}
+
+@keyframes film-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-popup,
+  .film-cta {
+    animation: none;
   }
 }
