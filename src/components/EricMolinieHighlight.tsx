@@ -29,8 +29,8 @@ function markSeen() {
  * ERIC_MOLINIE_UNTIL (src/lib/ericMolinie.ts) — vérifié dans le navigateur, à l'heure exacte,
  * quel que soit le cache des pages :
  * - à la première visite de l'accueil, une pop-up avec le film ;
- * - une fois la pop-up vue, un bouton flottant « Voir le film… » sur toutes les pages, sauf
- *   celle du film elle-même.
+ * - partout ailleurs (y compris l'accueil une fois la pop-up vue ou fermée), un bouton flottant
+ *   « Voir le film… », sauf sur la page du film elle-même.
  */
 export function EricMolinieHighlight({ home, filmPage }: { home: boolean; filmPage: boolean }) {
   const [mode, setMode] = useState<'none' | 'popup' | 'cta'>('none')
@@ -41,7 +41,7 @@ export function EricMolinieHighlight({ home, filmPage }: { home: boolean; filmPa
       markSeen()
       setMode('popup')
       sendGaEvent('film_popup_open', { video_title: ERIC_MOLINIE_TITLE })
-    } else if (readSeen() && !filmPage) {
+    } else if (!filmPage) {
       setMode('cta')
     }
   }, [home, filmPage])

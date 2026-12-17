@@ -6,8 +6,8 @@
  *   l'image et la vidéo ; ni sitemap ni robots.txt).
  * - Du 21 décembre 2026 à la même date de fin, mise en avant sur tout le site
  *   en français (src/components/EricMolinieHighlight.tsx) : une pop-up avec
- *   le film à la première visite de l'accueil, puis, une fois fermée, un
- *   bouton flottant vers la page.
+ *   le film à la première visite de l'accueil et, partout ailleurs (accueil
+ *   compris une fois la pop-up fermée), un bouton flottant vers la page.
  * - Lecture et mise en avant mesurées dans GA4 (src/components/TrackedVideo.tsx).
  *
  * La vidéo (1 Go, 52 min, 720p) est un objet privé du bucket Cellar de
