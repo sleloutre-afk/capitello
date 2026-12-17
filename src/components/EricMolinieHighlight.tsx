@@ -57,7 +57,9 @@ export function EricMolinieHighlight({ home, filmPage }: { home: boolean; filmPa
         <svg className="film-cta__icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 5.5v13l10.5-6.5z" />
         </svg>
-        Voir le film {ERIC_MOLINIE_TITLE}
+        <span>
+          Voir le film <em>{ERIC_MOLINIE_TITLE}</em>
+        </span>
       </a>
     )
   }
