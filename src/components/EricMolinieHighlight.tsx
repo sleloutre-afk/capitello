@@ -1,52 +1,98 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { ERIC_MOLINIE_PATH, ERIC_MOLINIE_TITLE, isEricMolinieHighlighted } from '@/lib/ericMolinie'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  ERIC_MOLINIE_PATH,
+  ERIC_MOLINIE_POPUP_RESHOW_FROM,
+  ERIC_MOLINIE_TITLE,
+  isEricMolinieHighlighted,
+} from '@/lib/ericMolinie'
+import { isVoeuxOnline } from '@/lib/voeux'
 import { EricMolinieTitle } from './EricMolinieTitle'
+import { HighlightPopup } from './HighlightPopup'
 import { sendGaEvent, TrackedVideo } from './TrackedVideo'
+import { VoeuxPopup } from './VoeuxPopup'
 
-/** Mémorise dans le navigateur que la pop-up a déjà été montrée (pas un cookie). */
-const SEEN_KEY = 'capitello_ericmolinie_popup_seen'
+/**
+ * Pop-up du film : mémorisée dans le navigateur (pas un cookie), avec la date à
+ * laquelle elle a été vue. Vue avant ERIC_MOLINIE_POPUP_RESHOW_FROM, elle se
+ * rouvre une fois à partir de cette date, après la période des vœux.
+ */
+const FILM_SEEN_KEY = 'capitello_ericmolinie_popup_seen'
+/** Pop-up des vœux : une fois par visite (sessionStorage). */
+const VOEUX_SEEN_KEY = 'capitello_voeux_2027_popup_seen'
 
-function readSeen(): boolean {
+function filmPopupDue(now: Date): boolean {
   try {
-    return window.localStorage.getItem(SEEN_KEY) !== null
+    const seen = window.localStorage.getItem(FILM_SEEN_KEY)
+    if (seen === null) return true
+    const seenAt = new Date(seen)
+    return now >= ERIC_MOLINIE_POPUP_RESHOW_FROM && !(seenAt >= ERIC_MOLINIE_POPUP_RESHOW_FROM)
   } catch {
-    return false
+    return true
   }
 }
 
-function markSeen() {
+function markFilmSeen(now: Date) {
   try {
-    window.localStorage.setItem(SEEN_KEY, new Date().toISOString())
+    window.localStorage.setItem(FILM_SEEN_KEY, now.toISOString())
   } catch {
     // Stockage indisponible (navigation privée stricte) : la pop-up reviendra à chaque visite de l'accueil.
   }
 }
 
+function voeuxSeenThisVisit(): boolean {
+  try {
+    return window.sessionStorage.getItem(VOEUX_SEEN_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
+function markVoeuxSeen() {
+  try {
+    window.sessionStorage.setItem(VOEUX_SEEN_KEY, '1')
+  } catch {
+    // Stockage indisponible : la pop-up reviendra à chaque passage sur l'accueil.
+  }
+}
+
 /**
- * Mise en avant du film sur le site en français, entre ERIC_MOLINIE_HIGHLIGHT_FROM et
- * ERIC_MOLINIE_UNTIL (src/lib/ericMolinie.ts) — vérifié dans le navigateur, à l'heure exacte,
- * quel que soit le cache des pages :
- * - à la première visite de l'accueil, une pop-up avec le film ;
- * - partout ailleurs (y compris l'accueil une fois la pop-up vue ou fermée), un bouton flottant
- *   « Voir le film… », sauf sur la page du film elle-même.
+ * Mises en avant temporaires de l'accueil et du site en français, aux dates de
+ * src/lib/ericMolinie.ts et src/lib/voeux.ts — vérifiées dans le navigateur, à
+ * l'heure exacte, quel que soit le cache des pages :
+ * - du 4 au 31 janvier 2027, sur l'accueil, la pop-up des vœux, une fois par visite ;
+ * - le reste du temps, à la première visite de l'accueil, la pop-up du film (de
+ *   nouveau une fois pour tous à partir du 1er février 2027) ;
+ * - partout ailleurs, et sur l'accueil une fois la pop-up fermée, le bouton
+ *   flottant « Voir le film… », sauf sur la page du film elle-même.
  */
 export function EricMolinieHighlight({ home, filmPage }: { home: boolean; filmPage: boolean }) {
-  const [mode, setMode] = useState<'none' | 'popup' | 'cta'>('none')
+  const [mode, setMode] = useState<'none' | 'voeux' | 'film' | 'cta'>('none')
 
   useEffect(() => {
-    if (!isEricMolinieHighlighted()) return
-    if (home && !readSeen()) {
-      markSeen()
-      setMode('popup')
+    const now = new Date()
+    const film = isEricMolinieHighlighted(now)
+    if (home && isVoeuxOnline(now) && !voeuxSeenThisVisit()) {
+      markVoeuxSeen()
+      setMode('voeux')
+    } else if (film && home && !isVoeuxOnline(now) && filmPopupDue(now)) {
+      markFilmSeen(now)
+      setMode('film')
       sendGaEvent('film_popup_open', { video_title: ERIC_MOLINIE_TITLE })
-    } else if (!filmPage) {
+    } else if (film && !filmPage) {
       setMode('cta')
     }
   }, [home, filmPage])
 
-  if (mode === 'popup') return <FilmPopup onClose={() => setMode(filmPage ? 'none' : 'cta')} />
+  // Après une pop-up : le bouton flottant, si le film est encore mis en avant.
+  const closePopup = useCallback(
+    () => setMode(isEricMolinieHighlighted() && !filmPage ? 'cta' : 'none'),
+    [filmPage],
+  )
+
+  if (mode === 'voeux') return <VoeuxPopup onClose={closePopup} />
+  if (mode === 'film') return <FilmPopup onClose={closePopup} />
   if (mode === 'cta') {
     return (
       <a
@@ -67,54 +113,21 @@ export function EricMolinieHighlight({ home, filmPage }: { home: boolean; filmPa
 }
 
 function FilmPopup({ onClose }: { onClose: () => void }) {
-  const panel = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    // Page figée derrière la pop-up ; Échap ferme.
-    const root = document.documentElement
-    const previousOverflow = root.style.overflow
-    root.style.overflow = 'hidden'
-    // Focus dans la fenêtre (Tab mène à la croix puis au lecteur), sans contour visible.
-    panel.current?.focus()
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      root.style.overflow = previousOverflow
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
-
   return (
-    <div
-      className="film-popup"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="film-popup-title"
-      // Un clic à côté de la fenêtre la ferme.
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <div className="film-popup__panel" ref={panel} tabIndex={-1}>
-        <button type="button" className="film-popup__close" aria-label="Fermer" onClick={onClose}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
-        <EricMolinieTitle as="h2" id="film-popup-title" />
-        <TrackedVideo
-          className="film-player"
-          title={ERIC_MOLINIE_TITLE}
-          placement="popup"
-          src={`${ERIC_MOLINIE_PATH}/video.mp4`}
-          controls
-          playsInline
-          preload="metadata"
-          poster={`${ERIC_MOLINIE_PATH}/poster.jpg`}
-          width={1280}
-          height={720}
-        />
-      </div>
-    </div>
+    <HighlightPopup labelledBy="film-popup-title" onClose={onClose}>
+      <EricMolinieTitle as="h2" id="film-popup-title" />
+      <TrackedVideo
+        className="film-player"
+        title={ERIC_MOLINIE_TITLE}
+        placement="popup"
+        src={`${ERIC_MOLINIE_PATH}/video.mp4`}
+        controls
+        playsInline
+        preload="metadata"
+        poster={`${ERIC_MOLINIE_PATH}/poster.jpg`}
+        width={1280}
+        height={720}
+      />
+    </HighlightPopup>
   )
 }

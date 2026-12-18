@@ -521,3 +521,75 @@
     animation: none;
   }
 }
+
+/*
+ * Pop-up des vœux 2027 (src/components/VoeuxPopup.tsx) : même fenêtre que
+ * celle du film, au format de la vidéo (1526 × 1080), avec le bouton
+ * « Activer le son » posé sur l'image.
+ */
+.voeux-popup .film-popup__panel {
+  max-width: min(700px, calc((80vh - 160px) * 1526 / 1080 + 80px));
+}
+
+.voeux-popup__media {
+  position: relative;
+  margin-top: 24px;
+}
+
+.voeux-popup .voeux-popup__player {
+  aspect-ratio: 1526 / 1080;
+  margin-top: 0;
+}
+
+.voeux-popup__sound {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  border: 1px solid #e0cead;
+  border-radius: 10px;
+  background: #e0cead;
+  color: #000;
+  font-family: 'Funnel Display', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+.voeux-popup__sound:hover,
+.voeux-popup__sound:focus-visible {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+.voeux-popup__sound svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.voeux-popup__sound .voeux-popup__waves {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+@media only screen and (max-width: 768px) {
+  .voeux-popup__media {
+    margin-top: 20px;
+  }
+
+  .voeux-popup__sound {
+    top: 10px;
+    right: 10px;
+    padding: 7px 12px 7px 10px;
+    font-size: 14px;
+  }
+}

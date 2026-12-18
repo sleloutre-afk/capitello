@@ -16,8 +16,8 @@
  *
  * Passé ERIC_MOLINIE_UNTIL, tout s'arrête de soi-même. Pour retirer ensuite
  * le code : supprimer ce fichier, src/app/(site)/[locale]/ericmolinie,
- * src/app/ericmolinie, public/ericmolinie, src/components/EricMolinie*.tsx et
- * TrackedVideo.tsx, les règles `.video-page` et `.film-*` de
+ * src/app/ericmolinie, public/ericmolinie, src/components/EricMolinie*.tsx,
+ * HighlightPopup.tsx et TrackedVideo.tsx, les règles `.video-page` et `.film-*` de
  * src/styles/site.css, et leurs mentions dans PageShell.tsx, middleware.ts et
  * next.config.ts ; puis l'objet ericmolinie/eric-molinie.mp4 du bucket.
  */
@@ -36,6 +36,13 @@ export const ERIC_MOLINIE_UNTIL = new Date('2027-04-01T00:00:00+02:00')
 
 /** Début de la mise en avant sur le site : le 21 décembre 2026 à 0 h, heure de Paris. */
 export const ERIC_MOLINIE_HIGHLIGHT_FROM = new Date('2026-12-21T00:00:00+01:00')
+
+/**
+ * La pop-up du film laisse la place à celle des vœux du 4 au 31 janvier 2027
+ * (src/lib/voeux.ts), puis se rouvre une fois pour tous, même pour qui l'a
+ * déjà vue en décembre, à partir du 1er février 2027.
+ */
+export const ERIC_MOLINIE_POPUP_RESHOW_FROM = new Date('2027-02-01T00:00:00+01:00')
 
 export function isEricMolinieOnline(now: Date = new Date()): boolean {
   return now < ERIC_MOLINIE_UNTIL
